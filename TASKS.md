@@ -32,4 +32,4 @@ Objectiu: Afegir les funcionalitats de la v2.0 de SPECIFICATIONS.md (US-07 a US-
 - [x] Tasca 2.7: Implementar al frontend la pantalla d'inici amb el títol, el rècord i els botons de dificultat. (RF-29)
 - [x] Tasca 2.8: Implementar al frontend la pausa amb P o Espai i el text `PAUSA`. (RF-30)
 - [x] Tasca 2.9: Implementar al frontend la pantalla de GAME OVER amb el rècord i el botó `Tornar a jugar`. (RF-31)
-- [ ] Tasca 2.10: Validar que tots els tests passen (`python3 -m pytest test`), incloent-hi els escenaris GS-01 a GS-26, i provar el joc complet al navegador.
+- [x] Tasca 2.10: Validar que tots els tests passen (`python3 -m pytest test`), incloent-hi els escenaris GS-01 a GS-26, i provar el joc complet al navegador.
