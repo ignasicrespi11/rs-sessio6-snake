@@ -1,10 +1,11 @@
-# SPECIFICATIONS.md — Sistema Snake (v2.0)
+# SPECIFICATIONS.md — Sistema Snake (v3.0)
 
 ## 0. Historial de versions
 | Versió | Increment | Elements incorporats |
 |--------|-----------|----------------------|
 | v1.0   | Increment 1 (MVP) | US-01 a US-06 · RF-01 a RF-19 · RNF-01 a RNF-03 · GS-01 a GS-16 · Models 3.1, 3.2, 3.3 i 3.4 (joc bàsic jugable al navegador) |
 | v2.0   | Increment 2 | US-07 a US-10 · RF-20 a RF-31 · GS-17 a GS-26 · Model 3.5 (dificultat, pausa, rècord, pantalles d'inici i de GAME OVER amb reinici) |
+| v3.0   | Increment 3 | US-11 · RF-32 a RF-39 · GS-27 a GS-33 · Model 3.6 (NPC ratolí que fuig de la serp, afegit a petició del professorat en acceptar la proposta) |
 
 ## 1. Visió General
 Snake és el joc clàssic de la serp, jugable des del navegador. El jugador controla una serp que avança sola per un tauler, menja pomes per créixer i perd si xoca contra una paret o contra ella mateixa. L'objectiu és aconseguir la màxima puntuació possible.
@@ -25,6 +26,9 @@ Arquitectura: el backend Flask (Python) conté tota la lògica del joc i manté 
 - US-08: Com a jugador, vull pausar i reprendre la partida per tal de poder aturar-me sense perdre.
 - US-09: Com a jugador, vull veure la millor puntuació aconseguida (rècord) per tal de tenir un objectiu a superar.
 - US-10: Com a jugador, vull poder tornar a jugar des de la pantalla de GAME OVER per tal de no haver de recarregar la pàgina.
+
+### v3.0
+- US-11: Com a jugador, vull que de tant en tant aparegui un ratolí que fuig de la serp i val més punts que una poma per tal que el joc sigui més variat i tingui un repte extra.
 
 ## 3. Models (Mermaid)
 
@@ -50,7 +54,10 @@ classDiagram
         +int puntuacio
         +string estat
         +int interval_ms
+        +tuple ratoli
+        +int passos_ratoli
         +avancar()
+        +moure_ratoli()
         +alternar_pausa()
         +a_diccionari() dict
     }
@@ -68,6 +75,7 @@ classDiagram
 - `direccio` pren un dels valors `amunt`, `avall`, `esquerra`, `dreta`.
 - `estat` pren els valors `jugant` o `game_over` (v1.0) i també `pausa` (v2.0).
 - `interval_ms` i `record` s'afegeixen a l'estat a la v2.0.
+- `ratoli` (posició o `null`) i `passos_ratoli` (passos des que ha aparegut) s'afegeixen a la v3.0.
 
 ### 3.2 Diagrama d'estats de la serp (element no jugable autònom)
 La serp avança sola a cada pas del joc; el jugador només en canvia la direcció.
@@ -113,8 +121,9 @@ flowchart TD
     K -- No --> H
     K -- Sí --> L[Generar poma nova]
     I -- No --> M[Moure serp]
-    L --> N[Retornar estat JSON]
-    M --> N
+    L --> R[Actualitzar ratolí - v3.0, veure 3.6]
+    M --> R
+    R --> N[Retornar estat JSON]
     H --> N
 ```
 
@@ -131,6 +140,23 @@ stateDiagram-v2
     Jugant --> GameOver : pas [col·lisió o tauler ple] / aturar bucle
     GameOver --> GameOver : [puntuació > rècord] / desar rècord a data/record.json
     GameOver --> Inici : clic "Tornar a jugar"
+```
+
+### 3.6 Diagrama d'estats del ratolí (NPC, v3.0)
+El ratolí és un personatge no jugable que apareix de tant en tant, fuig del cap de la serp i desapareix si no l'atrapen.
+```mermaid
+stateDiagram-v2
+    [*] --> Absent
+    Absent --> Fugint : poma menjada [puntuació múltiple de 5] / aparèixer en casella lliure, passos_ratoli = 0
+    state Fugint {
+        [*] --> Quiet
+        Quiet --> Movent : pas [passos_ratoli parell]
+        Movent --> Quiet : / anar a la casella adjacent lliure més allunyada del cap
+        Quiet --> Quiet : pas [passos_ratoli senar]
+    }
+    Fugint --> Capturat : pas [cap de la serp = posició ratolí]
+    Capturat --> Absent : / puntuació + 3, la serp creix una casella
+    Fugint --> Absent : pas [passos_ratoli = 30] / desaparèixer
 ```
 
 ## 4. Requisits
@@ -184,7 +210,19 @@ stateDiagram-v2
 - RF-30: Mentre l'estat sigui `pausa`, el sistema Snake ha de mostrar el text `PAUSA` sobre el tauler. El jugador ha de poder pausar i reprendre amb la tecla P o amb la barra espaiadora.
 - RF-31: Quan l'estat sigui `game_over`, el sistema Snake ha de mostrar el text `GAME OVER - Puntuació: <n>`, el rècord amb el text `Rècord: <n>` i un botó `Tornar a jugar` que torni a la pantalla d'inici.
 
-### 4.3 Requisits no funcionals v1.0
+### 4.3 Requisits funcionals v3.0
+
+**NPC ratolí (US-11)**
+- RF-32: Quan la serp es mengi una poma, si la puntuació resultant és múltiple de 5 i no hi ha cap ratolí al tauler, el sistema Snake ha de fer aparèixer un ratolí en una casella lliure escollida a l'atzar (no ocupada per la serp ni per la poma) i ha d'establir `passos_ratoli` a 0.
+- RF-33: El sistema Snake ha de mantenir com a màxim un ratolí al tauler.
+- RF-34: A cada pas del joc, després de moure la serp, el sistema Snake ha d'incrementar `passos_ratoli` en 1 i, si el valor resultant és parell i inferior a 30, ha de moure el ratolí una casella.
+- RF-35: Quan el ratolí es mogui, el sistema Snake l'ha de portar a la casella adjacent lliure (dins del tauler i no ocupada per la serp ni per la poma) amb la distància Manhattan més gran respecte al cap de la serp. En cas d'empat, ha d'aplicar la prioritat amunt, avall, esquerra, dreta. Si no hi ha cap casella adjacent lliure, el ratolí s'ha de quedar quiet.
+- RF-36: Si el cap de la serp arriba a la casella del ratolí, el sistema Snake ha de sumar 3 punts a la puntuació, ha de fer créixer la serp una casella i ha de fer desaparèixer el ratolí.
+- RF-37: Si `passos_ratoli` arriba a 30 sense que el ratolí hagi estat capturat, el sistema Snake ha de fer desaparèixer el ratolí.
+- RF-38: L'estat retornat en JSON ha d'incloure la clau `ratoli`, amb la posició `[x, y]` o `null` si no hi ha cap ratolí al tauler.
+- RF-39: El sistema Snake ha de dibuixar el ratolí al canvas en color gris.
+
+### 4.4 Requisits no funcionals v1.0
 - RNF-01: El sistema Snake ha d'utilitzar Flask per al backend i HTML5 Canvas amb JavaScript vanilla per al frontend, sense llibreries JavaScript externes ni CDN.
 - RNF-02: El sistema Snake ha de ser accessible des del navegador a l'adreça `http://localhost:5000`.
 - RNF-03: El sistema Snake ha de mantenir tota la lògica del joc al backend, en un mòdul Python independent de Flask.
@@ -348,3 +386,49 @@ Per als escenaris GS-23 a GS-26, el rècord es llegeix d'un fitxer temporal conf
   quan es fa `POST /api/pas`
   aleshores l'estat retornat és `game_over`
   i el fitxer de rècord continua contenint `{"record": 5}`.
+
+### 5.4 Escenaris v3.0
+
+- GS-27: Aparició del ratolí (RF-32)
+  Atès que la serp ocupa `(8, 7)` i `(7, 7)` amb direcció `dreta`, la puntuació és 4, la poma és a `(9, 7)` i no hi ha cap ratolí
+  quan el joc avança un pas
+  aleshores la puntuació és 5
+  i hi ha un ratolí en una casella lliure del tauler (no ocupada per la serp ni per la poma).
+
+- GS-28: El ratolí no apareix si la puntuació no és múltiple de 5 (RF-32)
+  Atès que la serp ocupa `(8, 7)` i `(7, 7)` amb direcció `dreta`, la puntuació és 2, la poma és a `(9, 7)` i no hi ha cap ratolí
+  quan el joc avança un pas
+  aleshores la puntuació és 3
+  i no hi ha cap ratolí al tauler.
+
+- GS-29: El ratolí fuig del cap de la serp (RF-34, RF-35)
+  Atès que la serp ocupa `(5, 7)` i `(4, 7)` amb direcció `dreta`, la poma és a `(0, 0)`
+  i hi ha un ratolí a `(10, 7)` amb `passos_ratoli` igual a 1
+  quan el joc avança un pas
+  aleshores el cap de la serp és a `(6, 7)`
+  i el ratolí és a `(10, 6)`.
+
+- GS-30: El ratolí es queda quiet als passos senars (RF-34)
+  Atès que la serp ocupa `(5, 7)` i `(4, 7)` amb direcció `dreta`, la poma és a `(0, 0)`
+  i hi ha un ratolí a `(10, 7)` amb `passos_ratoli` igual a 0
+  quan el joc avança un pas
+  aleshores el ratolí continua a `(10, 7)`.
+
+- GS-31: Capturar el ratolí (RF-36)
+  Atès que la serp ocupa `(8, 7)` i `(7, 7)` amb direcció `dreta`, la puntuació és 5, la poma és a `(0, 0)`
+  i hi ha un ratolí a `(9, 7)`
+  quan el joc avança un pas
+  aleshores la puntuació és 8
+  i la serp ocupa `(9, 7)`, `(8, 7)` i `(7, 7)`
+  i no hi ha cap ratolí al tauler.
+
+- GS-32: El ratolí desapareix si no l'atrapen (RF-37)
+  Atès que la serp ocupa `(5, 7)` i `(4, 7)` amb direcció `dreta`, la poma és a `(0, 0)`
+  i hi ha un ratolí a `(10, 7)` amb `passos_ratoli` igual a 29
+  quan el joc avança un pas
+  aleshores no hi ha cap ratolí al tauler.
+
+- GS-33: L'estat de l'API inclou el ratolí (RF-38)
+  Atès que el servidor Flask està en marxa
+  quan es fa `POST /api/partida`
+  aleshores el JSON retornat conté la clau `ratoli` amb el valor `null`.

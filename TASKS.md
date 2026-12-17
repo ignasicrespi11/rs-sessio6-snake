@@ -33,3 +33,17 @@ Objectiu: Afegir les funcionalitats de la v2.0 de SPECIFICATIONS.md (US-07 a US-
 - [x] Tasca 2.8: Implementar al frontend la pausa amb P o Espai i el text `PAUSA`. (RF-30)
 - [x] Tasca 2.9: Implementar al frontend la pantalla de GAME OVER amb el rècord i el botó `Tornar a jugar`. (RF-31)
 - [x] Tasca 2.10: Validar que tots els tests passen (`python3 -m pytest test`), incloent-hi els escenaris GS-01 a GS-26, i provar el joc complet al navegador.
+
+## Increment 3: NPC ratolí
+Objectiu: Afegir el ratolí que fuig de la serp segons la v3.0 de SPECIFICATIONS.md (US-11), com a funcionalitat addicional demanada pel professorat.
+
+### Tasques d'Execució:
+- [ ] Tasca 3.1: Afegir a `Joc` els atributs `ratoli` i `passos_ratoli` (configurables per als tests) i l'aparició del ratolí en menjar una poma. (RF-32, RF-33)
+- [ ] Tasca 3.2: Afegir a `test/test_joc.py` els escenaris GS-27 i GS-28.
+- [ ] Tasca 3.3: Implementar el moviment de fugida del ratolí cada 2 passos. (RF-34, RF-35)
+- [ ] Tasca 3.4: Afegir a `test/test_joc.py` els escenaris GS-29 i GS-30.
+- [ ] Tasca 3.5: Implementar la captura del ratolí i la seva desaparició als 30 passos. (RF-36, RF-37)
+- [ ] Tasca 3.6: Afegir a `test/test_joc.py` els escenaris GS-31 i GS-32.
+- [ ] Tasca 3.7: Afegir la clau `ratoli` a l'estat JSON i l'escenari GS-33 a `test/test_api.py`. (RF-38)
+- [ ] Tasca 3.8: Dibuixar el ratolí en gris al canvas. (RF-39)
+- [ ] Tasca 3.9: Validar que tots els tests passen (`python3 -m pytest test`), incloent-hi els escenaris GS-01 a GS-33, i provar el joc al navegador.

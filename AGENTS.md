@@ -11,7 +11,7 @@
 - `src/app.py`: aplicació Flask amb una funció `crear_app()`. Només fa de pont entre les peticions HTTP i la classe `Joc`.
 - `src/templates/index.html` i `src/static/joc.js`: només dibuixen l'estat rebut i llegeixen el teclat. No contenen lògica del joc.
 - La classe `Joc` ha d'acceptar un objecte `random.Random` opcional perquè els tests siguin deterministes.
-- La classe `Joc` ha de permetre crear una partida amb una serp, una direcció i una poma concretes, per preparar els escenaris dels tests.
+- La classe `Joc` ha de permetre crear una partida amb una serp, una direcció, una poma, una puntuació i un ratolí (amb `passos_ratoli`) concrets, per preparar els escenaris dels tests.
 
 ## Comandes de Desenvolupament
 - Executar l'aplicació: `python3 src/app.py` (ha d'escoltar a `0.0.0.0`, port `5000`).
