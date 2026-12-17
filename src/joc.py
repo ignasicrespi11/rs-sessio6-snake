@@ -81,7 +81,15 @@ class Joc:
         dx, dy = Serp.DIRECCIONS[self.serp.direccio]
         cap_x, cap_y = self.serp.cap()
         nova_cap = (cap_x + dx, cap_y + dy)
-        if nova_cap == self.poma:
+        if not self.tauler.dins(nova_cap):
+            self.estat = "game_over"
+            return
+        menja_poma = nova_cap == self.poma
+        cos_ocupat = self.serp.cos if menja_poma else self.serp.cos[:-1]
+        if nova_cap in cos_ocupat:
+            self.estat = "game_over"
+            return
+        if menja_poma:
             self.serp.cos.insert(0, nova_cap)
             self.puntuacio += 1
             self.poma = self._generar_poma()

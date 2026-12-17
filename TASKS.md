@@ -12,7 +12,7 @@ Objectiu: Tenir el joc Snake funcionant al navegador amb totes les funcionalitat
 - [x] Tasca 1.6: Afegir a `test/test_joc.py` els escenaris GS-03, GS-04 i GS-05.
 - [x] Tasca 1.7: Implementar menjar la poma, el creixement de la serp i la puntuació. (RF-06, RF-07)
 - [x] Tasca 1.8: Afegir a `test/test_joc.py` l'escenari GS-06.
-- [ ] Tasca 1.9: Implementar les col·lisions amb les parets i amb el propi cos, i el final per tauler ple. (RF-09, RF-10, RF-11)
+- [x] Tasca 1.9: Implementar les col·lisions amb les parets i amb el propi cos, i el final per tauler ple. (RF-09, RF-10, RF-11)
 - [ ] Tasca 1.10: Afegir a `test/test_joc.py` els escenaris GS-07 a GS-11.
 - [ ] Tasca 1.11: Implementar a `src/app.py` la ruta `/` i els serveis `POST /api/partida` i `POST /api/pas` amb el format JSON i els errors especificats. (RF-12, RF-13, RF-14, RF-15, RF-16, RF-17)
 - [ ] Tasca 1.12: Crear `test/test_api.py` amb els escenaris GS-12 a GS-16.
