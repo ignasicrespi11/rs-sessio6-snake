@@ -1,0 +1,51 @@
+def test_gs12_pagina_joc_serveix(client):
+    resposta = client.get("/")
+
+    assert resposta.status_code == 200
+    assert b'<canvas id="joc"' in resposta.data
+
+
+def test_gs13_crear_partida_api(client):
+    resposta = client.post("/api/partida")
+
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert dades["amplada"] == 17
+    assert dades["alcada"] == 15
+    assert dades["serp"] == [[8, 7], [7, 7]]
+    assert dades["puntuacio"] == 0
+    assert dades["estat"] == "jugant"
+    assert len(dades["poma"]) == 2
+
+
+def test_gs14_avancar_un_pas_api(client):
+    client.post("/api/partida")
+
+    resposta = client.post("/api/pas", json={"direccio": "amunt"})
+
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert dades["serp"][0] == [8, 6]
+
+
+def test_gs15_direccio_no_valida(client):
+    client.post("/api/partida")
+
+    resposta = client.post("/api/pas", json={"direccio": "diagonal"})
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"error": "Direcció no vàlida"}
+
+
+def test_gs16_pas_en_partida_finalitzada(client, app):
+    client.post("/api/partida")
+    joc = app.estat_joc["joc"]
+    joc.estat = "game_over"
+    serp_abans = [list(posicio) for posicio in joc.serp.cos]
+
+    resposta = client.post("/api/pas")
+
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert dades["estat"] == "game_over"
+    assert dades["serp"] == serp_abans

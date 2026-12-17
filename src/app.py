@@ -8,6 +8,7 @@ DIRECCIONS_VALORES = {"amunt", "avall", "esquerra", "dreta"}
 def crear_app():
     app = Flask(__name__)
     estat = {"joc": Joc()}
+    app.estat_joc = estat
 
     @app.get("/")
     def index():
