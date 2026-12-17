@@ -3,6 +3,7 @@ from flask import Flask, jsonify, render_template, request
 from joc import Joc
 
 DIRECCIONS_VALORES = {"amunt", "avall", "esquerra", "dreta"}
+DIFICULTATS_VALIDES = {"facil", "normal", "dificil"}
 
 
 def crear_app():
@@ -16,7 +17,11 @@ def crear_app():
 
     @app.post("/api/partida")
     def partida():
-        estat["joc"] = Joc()
+        dades = request.get_json(silent=True) or {}
+        dificultat = dades.get("dificultat", "normal")
+        if dificultat not in DIFICULTATS_VALIDES:
+            return jsonify({"error": "Dificultat no vàlida"}), 400
+        estat["joc"] = Joc(dificultat=dificultat)
         return jsonify(estat["joc"].a_diccionari())
 
     @app.post("/api/pas")

@@ -1,6 +1,13 @@
 import random
 
 
+INTERVALS_DIFICULTAT = {
+    "facil": 200,
+    "normal": 150,
+    "dificil": 100,
+}
+
+
 class Tauler:
     def __init__(self, amplada=17, alcada=15):
         self.amplada = amplada
@@ -53,7 +60,16 @@ class Serp:
 
 
 class Joc:
-    def __init__(self, rng=None, serp=None, direccio="dreta", poma=None):
+    def __init__(
+        self,
+        rng=None,
+        serp=None,
+        direccio="dreta",
+        poma=None,
+        dificultat="normal",
+    ):
+        if dificultat not in INTERVALS_DIFICULTAT:
+            raise ValueError("Dificultat no vàlida")
         self.rng = rng or random.Random()
         self.tauler = Tauler()
         if serp is None:
@@ -62,6 +78,8 @@ class Joc:
             self.serp = Serp(cos=serp, direccio=direccio)
         self.puntuacio = 0
         self.estat = "jugant"
+        self.dificultat = dificultat
+        self.interval_ms = INTERVALS_DIFICULTAT[dificultat]
         if poma is None:
             self.poma = self._generar_poma()
         else:
@@ -107,4 +125,5 @@ class Joc:
             "poma": list(self.poma) if self.poma is not None else None,
             "puntuacio": self.puntuacio,
             "estat": self.estat,
+            "interval_ms": self.interval_ms,
         }

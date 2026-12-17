@@ -23,7 +23,7 @@ Objectiu: Tenir el joc Snake funcionant al navegador amb totes les funcionalitat
 Objectiu: Afegir les funcionalitats de la v2.0 de SPECIFICATIONS.md (US-07 a US-10).
 
 ### Tasques d'Execució:
-- [ ] Tasca 2.1: Afegir la dificultat a `Joc` i al servei `POST /api/partida`, i la clau `interval_ms` a l'estat JSON. (RF-20, RF-21, RF-28)
+- [/] Tasca 2.1: Afegir la dificultat a `Joc` i al servei `POST /api/partida`, i la clau `interval_ms` a l'estat JSON. (RF-20, RF-21, RF-28)
 - [ ] Tasca 2.2: Afegir a `test/test_api.py` els escenaris GS-17, GS-18 i GS-19.
 - [ ] Tasca 2.3: Implementar l'estat `pausa` a `Joc` i el servei `POST /api/pausa`. (RF-22, RF-23, RF-24)
 - [ ] Tasca 2.4: Afegir a `test/test_api.py` els escenaris GS-20 a GS-23.
