@@ -17,4 +17,4 @@ Objectiu: Tenir el joc Snake funcionant al navegador amb totes les funcionalitat
 - [x] Tasca 1.11: Implementar a `src/app.py` la ruta `/` i els serveis `POST /api/partida` i `POST /api/pas` amb el format JSON i els errors especificats. (RF-12, RF-13, RF-14, RF-15, RF-16, RF-17)
 - [x] Tasca 1.12: Crear `test/test_api.py` amb els escenaris GS-12 a GS-16.
 - [x] Tasca 1.13: Implementar `src/templates/index.html` i `src/static/joc.js`: canvas, lectura de fletxes/WASD, bucle cada 150 ms, dibuix i missatge de GAME OVER. (RF-04, RF-18, RF-19)
-- [ ] Tasca 1.14: Validar que tots els tests passen (`python3 -m pytest test`) i que el joc funciona a `http://localhost:5000`. (RNF-02)
+- [x] Tasca 1.14: Validar que tots els tests passen (`python3 -m pytest test`) i que el joc funciona a `http://localhost:5000`. (RNF-02)
