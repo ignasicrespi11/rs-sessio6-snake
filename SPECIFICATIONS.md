@@ -1,12 +1,238 @@
-# SPECIFICATIONS.md — Sistema Tasks_app (v1.0)
+# SPECIFICATIONS.md — Sistema Snake (v1.0)
+
+## 0. Historial de versions
+| Versió | Increment | Elements incorporats |
+|--------|-----------|----------------------|
+| v1.0   | Increment 1 (MVP) | US-01 a US-06 · RF-01 a RF-19 · RNF-01 a RNF-03 · GS-01 a GS-16 · Models 3.1, 3.2, 3.3 i 3.4 (joc bàsic jugable al navegador) |
 
 ## 1. Visió General
+Snake és el joc clàssic de la serp, jugable des del navegador. El jugador controla una serp que avança sola per un tauler, menja pomes per créixer i perd si xoca contra una paret o contra ella mateixa. L'objectiu és aconseguir la màxima puntuació possible.
+
+Arquitectura: el backend Flask (Python) conté tota la lògica del joc i manté l'estat de la partida. El frontend (HTML5 Canvas + JavaScript vanilla) només llegeix el teclat, demana al backend que avanci un pas i dibuixa l'estat que rep en JSON. Així tota la lògica es pot validar amb pytest.
 
 ## 2. User Stories (Històries d'Usuari)
+### v1.0
+- US-01: Com a jugador, vull veure el tauler, la serp, la poma i la puntuació al navegador per tal de saber en tot moment l'estat de la partida.
+- US-02: Com a jugador, vull que la serp avanci sola en una direcció per tal que el joc tingui ritme sense haver de prémer tecles contínuament.
+- US-03: Com a jugador, vull canviar la direcció de la serp amb les fletxes o amb WASD per tal de poder-la guiar cap a la poma.
+- US-04: Com a jugador, vull que la serp creixi i sumi un punt en menjar una poma per tal de veure el meu progrés.
+- US-05: Com a jugador, vull que la partida acabi si la serp xoca contra una paret o contra ella mateixa per tal que el joc tingui un repte.
+- US-06: Com a jugador, vull veure la puntuació final quan perdo per tal de saber quants punts he aconseguit.
 
-## 3. Models(Mermaid)
+## 3. Models (Mermaid)
+
+### 3.1 Model de classes de la lògica del joc
+```mermaid
+classDiagram
+    class Tauler {
+        +int amplada = 17
+        +int alcada = 15
+        +dins(posicio) bool
+        +caselles_lliures(ocupades) list
+    }
+    class Serp {
+        +list cos
+        +tuple direccio
+        +cap() tuple
+        +canviar_direccio(direccio)
+    }
+    class Joc {
+        +Tauler tauler
+        +Serp serp
+        +tuple poma
+        +int puntuacio
+        +string estat
+        +avancar()
+        +a_diccionari() dict
+    }
+    Joc "1" *-- "1" Tauler
+    Joc "1" *-- "1" Serp
+```
+- Les posicions són `(x, y)`, amb `x` entre 0 i 16 i `y` entre 0 i 14. L'origen `(0, 0)` és la cantonada superior esquerra.
+- `cos` és la llista de posicions de la serp; el primer element és el cap.
+- `direccio` pren un dels valors `amunt`, `avall`, `esquerra`, `dreta`.
+- `estat` pren els valors `jugant` o `game_over`.
+
+### 3.2 Diagrama d'estats de la serp (element no jugable autònom)
+La serp avança sola a cada pas del joc; el jugador només en canvia la direcció.
+```mermaid
+stateDiagram-v2
+    [*] --> Avancant : partida nova / situar serp a (8,7),(7,7) direcció dreta
+    Avancant --> Avancant : pas [casella següent lliure] / moure cap i treure cua
+    Avancant --> Avancant : tecla [direcció no oposada] / canviar direcció
+    Avancant --> Avancant : tecla [direcció oposada] / ignorar
+    Avancant --> Creixent : pas [casella següent = poma] / moure cap sense treure cua
+    Creixent --> Avancant : / puntuació + 1, generar poma nova
+    Creixent --> Morta : [no queden caselles lliures]
+    Avancant --> Morta : pas [cap fora del tauler] 
+    Avancant --> Morta : pas [cap sobre el propi cos]
+    Morta --> [*] : / estat = game_over
+```
+
+### 3.3 Diagrama d'estats de la poma (element no jugable)
+```mermaid
+stateDiagram-v2
+    state "Col·locada" as Collocada
+    [*] --> Collocada : partida nova / posició a l'atzar entre caselles lliures
+    Collocada --> Menjada : pas [cap de la serp = posició poma]
+    Menjada --> Collocada : [hi ha caselles lliures] / nova posició a l'atzar
+    Menjada --> [*] : [tauler ple] / finalitzar partida
+```
+
+### 3.4 Diagrama de flux d'un pas del joc
+```mermaid
+flowchart TD
+    A[POST /api/pas] --> B{estat = jugant?}
+    B -- No --> Z[Retornar estat sense canvis]
+    B -- Sí --> C{Direcció nova vàlida i no oposada?}
+    C -- Sí --> D[Canviar direcció]
+    C -- No --> E[Mantenir direcció]
+    D --> F[Calcular casella següent]
+    E --> F
+    F --> G{Fora del tauler o sobre el cos?}
+    G -- Sí --> H[estat = game_over]
+    G -- No --> I{Casella = poma?}
+    I -- Sí --> J[Créixer, puntuació + 1]
+    J --> K{Queden caselles lliures?}
+    K -- No --> H
+    K -- Sí --> L[Generar poma nova]
+    I -- No --> M[Moure serp]
+    L --> N[Retornar estat JSON]
+    M --> N
+    H --> N
+```
 
 ## 4. Requisits
 
-## 5. Criteris d’acceptació i proves (Gherkin scenarios)
+### 4.1 Requisits funcionals v1.0
 
+**Lògica del joc**
+- RF-01: El sistema Snake ha de disposar d'un tauler de 17 caselles d'amplada per 15 caselles d'alçada.
+- RF-02: En iniciar una partida, el sistema Snake ha de situar una serp de 2 caselles amb el cap a `(8, 7)`, el cos a `(7, 7)` i direcció `dreta`, i ha d'establir l'estat a `jugant`.
+- RF-03: A cada pas del joc, el sistema Snake ha de moure la serp una casella en la direcció actual.
+- RF-04: El sistema Snake ha de proveir al jugador la capacitat de canviar la direcció de la serp amb les tecles de fletxa o amb les tecles W (amunt), A (esquerra), S (avall) i D (dreta).
+- RF-05: Si el jugador indica la direcció oposada a l'actual, el sistema Snake ha d'ignorar el canvi de direcció.
+- RF-06: El sistema Snake ha de col·locar una poma en una casella lliure escollida a l'atzar, tant en iniciar la partida com després que la serp se la mengi.
+- RF-07: Quan el cap de la serp arribi a la casella de la poma, el sistema Snake ha de fer créixer la serp una casella i ha de sumar 1 punt a la puntuació.
+- RF-08: En iniciar una partida, el sistema Snake ha d'establir la puntuació a 0.
+- RF-09: Si el cap de la serp surt dels límits del tauler, el sistema Snake ha de canviar l'estat de la partida a `game_over`.
+- RF-10: Si el cap de la serp arriba a una casella ocupada pel seu propi cos, el sistema Snake ha de canviar l'estat de la partida a `game_over`. La casella que ocupava la cua no es considera ocupada si la serp no creix en aquest pas.
+- RF-11: Si no queda cap casella lliure per col·locar una nova poma, el sistema Snake ha de canviar l'estat de la partida a `game_over`.
+
+**API del backend**
+- RF-12: El sistema Snake ha de proveir el servei `POST /api/partida`, que ha de crear una partida nova i retornar-ne l'estat en JSON.
+- RF-13: El sistema Snake ha de proveir el servei `POST /api/pas`, que ha d'aplicar la direcció opcional rebuda al cos JSON `{"direccio": "<amunt|avall|esquerra|dreta>"}`, avançar la partida un pas i retornar-ne l'estat en JSON.
+- RF-14: Si l'estat de la partida és `game_over`, el servei `POST /api/pas` ha de retornar l'estat sense modificar-lo.
+- RF-15: L'estat retornat en JSON ha de contenir les claus `amplada`, `alcada`, `serp` (llista de parells `[x, y]`, començant pel cap), `poma` (`[x, y]`), `puntuacio` i `estat`.
+- RF-16: Si el valor de `direccio` no és `amunt`, `avall`, `esquerra` ni `dreta`, el servei `POST /api/pas` ha de retornar el codi HTTP 400 amb el JSON `{"error": "Direcció no vàlida"}` sense modificar la partida.
+
+**Interfície (frontend)**
+- RF-17: El sistema Snake ha de servir a la ruta `/` una pàgina HTML amb un element `<canvas id="joc">` de 510x450 píxels, on cada casella mesura 30x30 píxels.
+- RF-18: En carregar la pàgina, el sistema Snake ha de crear una partida nova i, cada 150 ms, ha de cridar `POST /api/pas` amb l'última direcció premuda i dibuixar la serp en verd, la poma en vermell i el text `Puntuació: <n>`.
+- RF-19: Quan l'estat rebut sigui `game_over`, el sistema Snake ha d'aturar el bucle de joc i ha de mostrar el text `GAME OVER - Puntuació: <n>`.
+
+### 4.2 Requisits no funcionals v1.0
+- RNF-01: El sistema Snake ha d'utilitzar Flask per al backend i HTML5 Canvas amb JavaScript vanilla per al frontend, sense llibreries JavaScript externes ni CDN.
+- RNF-02: El sistema Snake ha de ser accessible des del navegador a l'adreça `http://localhost:5000`.
+- RNF-03: El sistema Snake ha de mantenir tota la lògica del joc al backend, en un mòdul Python independent de Flask.
+
+## 5. Criteris d'acceptació i proves (Gherkin scenarios)
+
+### 5.1 Escenaris v1.0 — Lògica del joc
+- GS-01: Estat inicial de la partida (RF-01, RF-02, RF-08)
+  Atès que s'inicia una partida nova
+  quan es consulta l'estat del joc
+  aleshores el tauler fa 17x15 caselles
+  i la serp ocupa `(8, 7)` i `(7, 7)` amb direcció `dreta`
+  i la puntuació és 0 i l'estat és `jugant`.
+
+- GS-02: La poma inicial apareix en una casella lliure (RF-06)
+  Atès que s'inicia una partida nova
+  quan es consulta la posició de la poma
+  aleshores la poma és dins del tauler
+  i no coincideix amb cap casella de la serp.
+
+- GS-03: La serp avança un pas (RF-03)
+  Atès que la serp ocupa `(8, 7)` i `(7, 7)` amb direcció `dreta`
+  i la poma no és a `(9, 7)`
+  quan el joc avança un pas
+  aleshores la serp ocupa `(9, 7)` i `(8, 7)`.
+
+- GS-04: Canvi de direcció vàlid (RF-04)
+  Atès que la serp ocupa `(8, 7)` i `(7, 7)` amb direcció `dreta`
+  quan el jugador canvia la direcció a `amunt`
+  i el joc avança un pas
+  aleshores el cap de la serp és a `(8, 6)`.
+
+- GS-05: Gir de 180° ignorat (RF-05)
+  Atès que la serp ocupa `(8, 7)` i `(7, 7)` amb direcció `dreta`
+  quan el jugador canvia la direcció a `esquerra`
+  i el joc avança un pas
+  aleshores el cap de la serp és a `(9, 7)`
+  i l'estat és `jugant`.
+
+- GS-06: Menjar una poma (RF-06, RF-07)
+  Atès que la serp ocupa `(8, 7)` i `(7, 7)` amb direcció `dreta`
+  i la poma és a `(9, 7)`
+  quan el joc avança un pas
+  aleshores la serp ocupa `(9, 7)`, `(8, 7)` i `(7, 7)`
+  i la puntuació és 1
+  i hi ha una poma nova en una casella lliure.
+
+- GS-07: Xoc contra la paret dreta (RF-09)
+  Atès que el cap de la serp és a `(16, 7)` amb direcció `dreta`
+  quan el joc avança un pas
+  aleshores l'estat és `game_over`.
+
+- GS-08: Xoc contra la paret superior (RF-09)
+  Atès que el cap de la serp és a `(8, 0)` amb direcció `amunt`
+  quan el joc avança un pas
+  aleshores l'estat és `game_over`.
+
+- GS-09: Xoc contra el propi cos (RF-10)
+  Atès que la serp ocupa `(5, 5)`, `(6, 5)`, `(6, 6)`, `(5, 6)` i `(4, 6)` amb direcció `avall`
+  quan el joc avança un pas
+  aleshores l'estat és `game_over`.
+
+- GS-10: Moure's a la casella de la cua no és col·lisió (RF-10)
+  Atès que la serp ocupa `(5, 5)`, `(6, 5)`, `(6, 6)` i `(5, 6)` amb direcció `avall`
+  i la poma no és a `(5, 6)`
+  quan el joc avança un pas
+  aleshores l'estat és `jugant`
+  i el cap de la serp és a `(5, 6)`.
+
+- GS-11: Tauler ple (RF-11)
+  Atès que la serp ocupa totes les caselles del tauler excepte la de la poma
+  quan la serp es menja la poma
+  aleshores l'estat és `game_over`.
+
+### 5.2 Escenaris v1.0 — API i pàgina
+- GS-12: La pàgina del joc es serveix correctament (RF-17)
+  Atès que el servidor Flask està en marxa
+  quan el navegador fa `GET /`
+  aleshores la resposta té codi 200
+  i el contingut inclou `<canvas id="joc"`.
+
+- GS-13: Crear una partida nova per l'API (RF-12, RF-15)
+  Atès que el servidor Flask està en marxa
+  quan es fa `POST /api/partida`
+  aleshores la resposta té codi 200
+  i el JSON conté `amplada` 17, `alcada` 15, `serp` `[[8, 7], [7, 7]]`, `puntuacio` 0 i `estat` `jugant`.
+
+- GS-14: Avançar un pas amb direcció per l'API (RF-13)
+  Atès que s'ha creat una partida nova
+  quan es fa `POST /api/pas` amb el JSON `{"direccio": "amunt"}`
+  aleshores la resposta té codi 200
+  i el primer element de `serp` és `[8, 6]`.
+
+- GS-15: Direcció no vàlida (RF-16)
+  Atès que s'ha creat una partida nova
+  quan es fa `POST /api/pas` amb el JSON `{"direccio": "diagonal"}`
+  aleshores la resposta té codi 400
+  i el JSON és `{"error": "Direcció no vàlida"}`.
+
+- GS-16: Pas en una partida finalitzada (RF-14)
+  Atès que hi ha una partida amb estat `game_over`
+  quan es fa `POST /api/pas`
+  aleshores l'estat retornat és `game_over`
+  i la posició de la serp no ha canviat.

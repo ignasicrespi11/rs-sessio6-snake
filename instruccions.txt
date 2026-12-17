@@ -1,0 +1,15 @@
+Snake Web - Instruccions d'execució
+
+1. Obrir la carpeta del projecte amb VS Code i fer "Reopen in Container"
+   (o bé, amb Python 3.11 instal·lat: pip install -r requirements.txt)
+
+2. Llançar l'aplicació des del terminal, a l'arrel del projecte:
+   python3 src/app.py
+
+3. Obrir el navegador a:
+   http://localhost:5000
+
+Executar els tests:
+   python3 -m pytest test
+
+Controls: fletxes o WASD per moure la serp, P o Espai per pausar.
