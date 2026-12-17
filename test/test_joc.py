@@ -43,3 +43,15 @@ def test_gs05_gir_180_ignorat():
 
     assert joc.serp.cap() == (9, 7)
     assert joc.estat == "jugant"
+
+
+def test_gs06_menjar_poma():
+    joc = Joc(serp=[(8, 7), (7, 7)], direccio="dreta", poma=(9, 7))
+
+    joc.avancar()
+
+    assert joc.serp.cos == [(9, 7), (8, 7), (7, 7)]
+    assert joc.puntuacio == 1
+    assert joc.poma is not None
+    assert joc.poma not in joc.serp.cos
+    assert joc.tauler.dins(joc.poma)
