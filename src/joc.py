@@ -72,3 +72,21 @@ class Joc:
         if not lliures:
             return None
         return tuple(self.rng.choice(lliures))
+
+    def avancar(self, direccio=None):
+        if self.estat != "jugant":
+            return
+        if direccio is not None:
+            self.serp.canviar_direccio(direccio)
+        dx, dy = Serp.DIRECCIONS[self.serp.direccio]
+        cap_x, cap_y = self.serp.cap()
+        nova_cap = (cap_x + dx, cap_y + dy)
+        if nova_cap == self.poma:
+            self.serp.cos.insert(0, nova_cap)
+            self.puntuacio += 1
+            self.poma = self._generar_poma()
+            if self.poma is None:
+                self.estat = "game_over"
+            return
+        self.serp.cos.insert(0, nova_cap)
+        self.serp.cos.pop()
