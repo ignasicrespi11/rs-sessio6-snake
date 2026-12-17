@@ -71,3 +71,43 @@ def test_gs19_dificultat_no_valida(client):
 
     assert resposta.status_code == 400
     assert resposta.get_json() == {"error": "Dificultat no vàlida"}
+
+def test_gs20_pausar_partida(client):
+    client.post("/api/partida")
+
+    resposta = client.post("/api/pausa")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json()["estat"] == "pausa"
+
+
+def test_gs21_pas_en_pausa_no_mou_serp(client):
+    client.post("/api/partida")
+    client.post("/api/pausa")
+
+    resposta = client.post("/api/pas", json={"direccio": "amunt"})
+
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert dades["estat"] == "pausa"
+    assert dades["serp"] == [[8, 7], [7, 7]]
+
+
+def test_gs22_reprendre_partida_pausada(client):
+    client.post("/api/partida")
+    client.post("/api/pausa")
+
+    resposta = client.post("/api/pausa")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json()["estat"] == "jugant"
+
+
+def test_gs23_pausa_en_partida_finalitzada(client, app):
+    client.post("/api/partida")
+    app.estat_joc["joc"].estat = "game_over"
+
+    resposta = client.post("/api/pausa")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json()["estat"] == "game_over"
