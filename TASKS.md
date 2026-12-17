@@ -4,7 +4,7 @@
 Objectiu: Tenir el joc Snake funcionant al navegador amb totes les funcionalitats bàsiques de la v1.0 de SPECIFICATIONS.md.
 
 ### Tasques d'Execució:
-- [ ] Tasca 1.1: Crear l'estructura de directoris (`src/`, `src/templates/`, `src/static/`, `test/`, `data/`) i els fitxers `src/joc.py`, `src/app.py` i `test/conftest.py` amb la fixture `app` per a pytest-flask. (RNF-01, RNF-03)
+- [x] Tasca 1.1: Crear l'estructura de directoris (`src/`, `src/templates/`, `src/static/`, `test/`, `data/`) i els fitxers `src/joc.py`, `src/app.py` i `test/conftest.py` amb la fixture `app` per a pytest-flask. (RNF-01, RNF-03)
 - [ ] Tasca 1.2: Implementar a `src/joc.py` les classes `Tauler` i `Serp` i l'estat inicial de `Joc`. (RF-01, RF-02, RF-08)
 - [ ] Tasca 1.3: Implementar la generació de la poma en una casella lliure a l'atzar. (RF-06)
 - [ ] Tasca 1.4: Crear `test/test_joc.py` amb els escenaris GS-01 i GS-02.
