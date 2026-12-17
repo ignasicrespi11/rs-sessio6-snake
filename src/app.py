@@ -1,8 +1,32 @@
-from flask import Flask
+from flask import Flask, jsonify, render_template, request
+
+from joc import Joc
+
+DIRECCIONS_VALORES = {"amunt", "avall", "esquerra", "dreta"}
 
 
 def crear_app():
     app = Flask(__name__)
+    estat = {"joc": Joc()}
+
+    @app.get("/")
+    def index():
+        return render_template("index.html")
+
+    @app.post("/api/partida")
+    def partida():
+        estat["joc"] = Joc()
+        return jsonify(estat["joc"].a_diccionari())
+
+    @app.post("/api/pas")
+    def pas():
+        dades = request.get_json(silent=True) or {}
+        direccio = dades.get("direccio")
+        if direccio is not None and direccio not in DIRECCIONS_VALORES:
+            return jsonify({"error": "Direcció no vàlida"}), 400
+        estat["joc"].avancar(direccio)
+        return jsonify(estat["joc"].a_diccionari())
+
     return app
 
 

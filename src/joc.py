@@ -98,3 +98,13 @@ class Joc:
             return
         self.serp.cos.insert(0, nova_cap)
         self.serp.cos.pop()
+
+    def a_diccionari(self):
+        return {
+            "amplada": self.tauler.amplada,
+            "alcada": self.tauler.alcada,
+            "serp": [list(posicio) for posicio in self.serp.cos],
+            "poma": list(self.poma) if self.poma is not None else None,
+            "puntuacio": self.puntuacio,
+            "estat": self.estat,
+        }
