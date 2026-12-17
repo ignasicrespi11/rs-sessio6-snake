@@ -55,3 +55,55 @@ def test_gs06_menjar_poma():
     assert joc.poma is not None
     assert joc.poma not in joc.serp.cos
     assert joc.tauler.dins(joc.poma)
+
+
+def test_gs07_xoc_paret_dreta():
+    joc = Joc(serp=[(16, 7), (15, 7)], direccio="dreta", poma=(0, 0))
+
+    joc.avancar()
+
+    assert joc.estat == "game_over"
+
+
+def test_gs08_xoc_paret_superior():
+    joc = Joc(serp=[(8, 0), (8, 1)], direccio="amunt", poma=(0, 0))
+
+    joc.avancar()
+
+    assert joc.estat == "game_over"
+
+
+def test_gs09_xoc_propi_cos():
+    joc = Joc(
+        serp=[(5, 5), (6, 5), (6, 6), (5, 6), (4, 6)],
+        direccio="avall",
+        poma=(0, 0),
+    )
+
+    joc.avancar()
+
+    assert joc.estat == "game_over"
+
+
+def test_gs10_moure_a_cua_no_colisio():
+    joc = Joc(
+        serp=[(5, 5), (6, 5), (6, 6), (5, 6)],
+        direccio="avall",
+        poma=(0, 0),
+    )
+
+    joc.avancar()
+
+    assert joc.estat == "jugant"
+    assert joc.serp.cap() == (5, 6)
+
+
+def test_gs11_tauler_ple():
+    serp = [(x, y) for y in range(15) for x in range(17)]
+    poma = serp.pop()
+    serp = [(15, 14)] + [p for p in serp if p != (15, 14)]
+    joc = Joc(serp=serp, direccio="dreta", poma=poma)
+
+    joc.avancar()
+
+    assert joc.estat == "game_over"
