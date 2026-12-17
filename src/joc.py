@@ -62,4 +62,13 @@ class Joc:
             self.serp = Serp(cos=serp, direccio=direccio)
         self.puntuacio = 0
         self.estat = "jugant"
-        self.poma = None if poma is None else tuple(poma)
+        if poma is None:
+            self.poma = self._generar_poma()
+        else:
+            self.poma = tuple(poma)
+
+    def _generar_poma(self):
+        lliures = self.tauler.caselles_lliures(self.serp.cos)
+        if not lliures:
+            return None
+        return tuple(self.rng.choice(lliures))
