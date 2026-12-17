@@ -3,6 +3,10 @@ const ctx = canvas.getContext("2d");
 const info = document.getElementById("info");
 const pantallaInici = document.getElementById("pantalla-inici");
 const recordInici = document.getElementById("record-inici");
+const missatgeFinal = document.getElementById("missatge-final");
+const recordFinal = document.getElementById("record-final");
+const botonsDificultat = document.getElementById("botons-dificultat");
+const botoTornar = document.getElementById("tornar-jugar");
 const mida = 30;
 let direccio = "dreta";
 let ultimaDireccioEnviada = "dreta";
@@ -62,6 +66,21 @@ function mostrarInici(record) {
   if (typeof record === "number") {
     recordInici.textContent = "Rècord: " + record;
   }
+  missatgeFinal.style.display = "none";
+  recordFinal.style.display = "none";
+  botoTornar.style.display = "none";
+  botonsDificultat.style.display = "flex";
+  pantallaInici.style.display = "flex";
+}
+
+function mostrarGameOver(estat) {
+  missatgeFinal.textContent = "GAME OVER - Puntuació: " + estat.puntuacio;
+  recordFinal.textContent = "Rècord: " + estat.record;
+  recordInici.textContent = "Rècord: " + estat.record;
+  missatgeFinal.style.display = "block";
+  recordFinal.style.display = "block";
+  botonsDificultat.style.display = "none";
+  botoTornar.style.display = "inline-block";
   pantallaInici.style.display = "flex";
 }
 
@@ -103,6 +122,7 @@ async function pas() {
   dibuixar(estatActual);
   if (estatActual.estat === "game_over") {
     aturarBucle();
+    mostrarGameOver(estatActual);
   }
 }
 
@@ -139,5 +159,10 @@ for (const boto of document.querySelectorAll("[data-dificultat]")) {
     iniciarJoc(boto.dataset.dificultat);
   });
 }
+
+botoTornar.addEventListener("click", () => {
+  const record = estatActual ? estatActual.record : 0;
+  mostrarInici(record);
+});
 
 mostrarInici();

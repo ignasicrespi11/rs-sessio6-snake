@@ -24,7 +24,9 @@
     #pantalla-inici h2 { margin: 0; font-size: 40px; }
     #record-inici { font-size: 20px; }
     .botons-dificultat { display: flex; gap: 10px; }
-    .botons-dificultat button { padding: 8px 14px; font-size: 16px; cursor: pointer; }
+    .botons-dificultat button, #tornar-jugar { padding: 8px 14px; font-size: 16px; cursor: pointer; }
+    #missatge-final { font-size: 20px; font-weight: bold; text-align: center; }
+    #record-final { font-size: 20px; }
     #info { margin-top: 8px; font-size: 18px; min-height: 24px; }
   </style>
 </head>
@@ -35,11 +37,14 @@
     <div id="pantalla-inici">
       <h2>SNAKE</h2>
       <div id="record-inici">Rècord: {{ record }}</div>
-      <div class="botons-dificultat">
+      <div id="missatge-final" style="display:none;"></div>
+      <div id="record-final" style="display:none;"></div>
+      <div class="botons-dificultat" id="botons-dificultat">
         <button type="button" data-dificultat="facil">Fàcil</button>
         <button type="button" data-dificultat="normal">Normal</button>
         <button type="button" data-dificultat="dificil">Difícil</button>
       </div>
+      <button type="button" id="tornar-jugar" style="display:none;">Tornar a jugar</button>
     </div>
   </div>
   <div id="info"></div>
