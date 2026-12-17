@@ -39,6 +39,18 @@ function dibuixar(estat) {
     ctx.fillRect(part[0] * mida, part[1] * mida, mida, mida);
   }
 
+  if (estat.estat === "pausa") {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "white";
+    ctx.font = "48px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("PAUSA", canvas.width / 2, canvas.height / 2);
+    ctx.textAlign = "start";
+    ctx.textBaseline = "alphabetic";
+  }
+
   if (estat.estat === "game_over") {
     info.textContent = "GAME OVER - Puntuació: " + estat.puntuacio;
   } else {
@@ -94,6 +106,15 @@ async function pas() {
   }
 }
 
+async function alternarPausa() {
+  if (!estatActual || estatActual.estat === "game_over") {
+    return;
+  }
+  const resposta = await fetch("/api/pausa", { method: "POST" });
+  estatActual = await resposta.json();
+  dibuixar(estatActual);
+}
+
 async function iniciarJoc(dificultat) {
   aturarBucle();
   amagarInici();
@@ -102,6 +123,11 @@ async function iniciarJoc(dificultat) {
 }
 
 document.addEventListener("keydown", (event) => {
+  if (event.key === "p" || event.key === "P" || event.code === "Space") {
+    event.preventDefault();
+    alternarPausa();
+    return;
+  }
   const nova = tecles[event.key];
   if (nova) {
     direccio = nova;
