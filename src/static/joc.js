@@ -1,0 +1,82 @@
+const canvas = document.getElementById("joc");
+const ctx = canvas.getContext("2d");
+const info = document.getElementById("info");
+const mida = 30;
+let direccio = "dreta";
+let ultimaDireccioEnviada = "dreta";
+let estatActual = null;
+let bucle = null;
+
+const tecles = {
+  ArrowUp: "amunt",
+  ArrowDown: "avall",
+  ArrowLeft: "esquerra",
+  ArrowRight: "dreta",
+  w: "amunt",
+  a: "esquerra",
+  s: "avall",
+  d: "dreta",
+  W: "amunt",
+  A: "esquerra",
+  S: "avall",
+  D: "dreta",
+};
+
+function dibuixar(estat) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#f7f7f7";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (estat.poma) {
+    ctx.fillStyle = "red";
+    ctx.fillRect(estat.poma[0] * mida, estat.poma[1] * mida, mida, mida);
+  }
+
+  ctx.fillStyle = "green";
+  for (const part of estat.serp) {
+    ctx.fillRect(part[0] * mida, part[1] * mida, mida, mida);
+  }
+
+  if (estat.estat === "game_over") {
+    info.textContent = "GAME OVER - Puntuació: " + estat.puntuacio;
+  } else {
+    info.textContent = "Puntuació: " + estat.puntuacio;
+  }
+}
+
+async function crearPartida() {
+  const resposta = await fetch("/api/partida", { method: "POST" });
+  estatActual = await resposta.json();
+  direccio = "dreta";
+  ultimaDireccioEnviada = "dreta";
+  dibuixar(estatActual);
+}
+
+async function pas() {
+  if (!estatActual || estatActual.estat === "game_over") {
+    return;
+  }
+  const resposta = await fetch("/api/pas", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ direccio: direccio }),
+  });
+  estatActual = await resposta.json();
+  ultimaDireccioEnviada = direccio;
+  dibuixar(estatActual);
+  if (estatActual.estat === "game_over") {
+    clearInterval(bucle);
+    bucle = null;
+  }
+}
+
+document.addEventListener("keydown", (event) => {
+  const nova = tecles[event.key];
+  if (nova) {
+    direccio = nova;
+  }
+});
+
+crearPartida().then(() => {
+  bucle = setInterval(pas, 150);
+});
