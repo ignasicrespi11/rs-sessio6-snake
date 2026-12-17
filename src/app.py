@@ -18,7 +18,7 @@ def crear_app(fitxer_record=None):
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        return render_template("index.html", record=estat["joc"].record)
 
     @app.post("/api/partida")
     def partida():

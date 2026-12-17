@@ -1,6 +1,8 @@
 const canvas = document.getElementById("joc");
 const ctx = canvas.getContext("2d");
 const info = document.getElementById("info");
+const pantallaInici = document.getElementById("pantalla-inici");
+const recordInici = document.getElementById("record-inici");
 const mida = 30;
 let direccio = "dreta";
 let ultimaDireccioEnviada = "dreta";
@@ -44,16 +46,39 @@ function dibuixar(estat) {
   }
 }
 
-async function crearPartida() {
-  const resposta = await fetch("/api/partida", { method: "POST" });
+function mostrarInici(record) {
+  if (typeof record === "number") {
+    recordInici.textContent = "Rècord: " + record;
+  }
+  pantallaInici.style.display = "flex";
+}
+
+function amagarInici() {
+  pantallaInici.style.display = "none";
+}
+
+function aturarBucle() {
+  if (bucle !== null) {
+    clearInterval(bucle);
+    bucle = null;
+  }
+}
+
+async function crearPartida(dificultat) {
+  const resposta = await fetch("/api/partida", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dificultat: dificultat }),
+  });
   estatActual = await resposta.json();
   direccio = "dreta";
   ultimaDireccioEnviada = "dreta";
   dibuixar(estatActual);
+  return estatActual;
 }
 
 async function pas() {
-  if (!estatActual || estatActual.estat === "game_over") {
+  if (!estatActual || estatActual.estat === "game_over" || estatActual.estat === "pausa") {
     return;
   }
   const resposta = await fetch("/api/pas", {
@@ -65,9 +90,15 @@ async function pas() {
   ultimaDireccioEnviada = direccio;
   dibuixar(estatActual);
   if (estatActual.estat === "game_over") {
-    clearInterval(bucle);
-    bucle = null;
+    aturarBucle();
   }
+}
+
+async function iniciarJoc(dificultat) {
+  aturarBucle();
+  amagarInici();
+  const estat = await crearPartida(dificultat);
+  bucle = setInterval(pas, estat.interval_ms);
 }
 
 document.addEventListener("keydown", (event) => {
@@ -77,6 +108,10 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-crearPartida().then(() => {
-  bucle = setInterval(pas, 150);
-});
+for (const boto of document.querySelectorAll("[data-dificultat]")) {
+  boto.addEventListener("click", () => {
+    iniciarJoc(boto.dataset.dificultat);
+  });
+}
+
+mostrarInici();

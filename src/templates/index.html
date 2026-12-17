@@ -6,12 +6,42 @@
   <title>Snake</title>
   <style>
     body { font-family: sans-serif; margin: 20px; }
-    #info { margin-top: 8px; font-size: 18px; }
+    #contenidor { position: relative; width: 510px; }
+    #pantalla-inici {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 510px;
+      height: 450px;
+      background: rgba(255, 255, 255, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-sizing: border-box;
+    }
+    #pantalla-inici h2 { margin: 0; font-size: 40px; }
+    #record-inici { font-size: 20px; }
+    .botons-dificultat { display: flex; gap: 10px; }
+    .botons-dificultat button { padding: 8px 14px; font-size: 16px; cursor: pointer; }
+    #info { margin-top: 8px; font-size: 18px; min-height: 24px; }
   </style>
 </head>
 <body>
   <h1>Snake</h1>
-  <canvas id="joc" width="510" height="450"></canvas>
+  <div id="contenidor">
+    <canvas id="joc" width="510" height="450"></canvas>
+    <div id="pantalla-inici">
+      <h2>SNAKE</h2>
+      <div id="record-inici">Rècord: {{ record }}</div>
+      <div class="botons-dificultat">
+        <button type="button" data-dificultat="facil">Fàcil</button>
+        <button type="button" data-dificultat="normal">Normal</button>
+        <button type="button" data-dificultat="dificil">Difícil</button>
+      </div>
+    </div>
+  </div>
   <div id="info"></div>
   <script src="/static/joc.js"></script>
 </body>
