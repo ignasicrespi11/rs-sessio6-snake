@@ -33,6 +33,11 @@ def crear_app():
         estat["joc"].avancar(direccio)
         return jsonify(estat["joc"].a_diccionari())
 
+    @app.post("/api/pausa")
+    def pausa():
+        estat["joc"].alternar_pausa()
+        return jsonify(estat["joc"].a_diccionari())
+
     return app
 
 

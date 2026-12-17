@@ -117,6 +117,12 @@ class Joc:
         self.serp.cos.insert(0, nova_cap)
         self.serp.cos.pop()
 
+    def alternar_pausa(self):
+        if self.estat == "jugant":
+            self.estat = "pausa"
+        elif self.estat == "pausa":
+            self.estat = "jugant"
+
     def a_diccionari(self):
         return {
             "amplada": self.tauler.amplada,
