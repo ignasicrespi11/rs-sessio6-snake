@@ -49,3 +49,25 @@ def test_gs16_pas_en_partida_finalitzada(client, app):
     dades = resposta.get_json()
     assert dades["estat"] == "game_over"
     assert dades["serp"] == serp_abans
+
+def test_gs17_partida_dificultat_facil(client):
+    resposta = client.post("/api/partida", json={"dificultat": "facil"})
+
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert dades["interval_ms"] == 200
+
+
+def test_gs18_partida_sense_dificultat(client):
+    resposta = client.post("/api/partida")
+
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert dades["interval_ms"] == 150
+
+
+def test_gs19_dificultat_no_valida(client):
+    resposta = client.post("/api/partida", json={"dificultat": "extrema"})
+
+    assert resposta.status_code == 400
+    assert resposta.get_json() == {"error": "Dificultat no vàlida"}
