@@ -1,14 +1,19 @@
+from pathlib import Path
+
 from flask import Flask, jsonify, render_template, request
 
 from joc import Joc
 
 DIRECCIONS_VALORES = {"amunt", "avall", "esquerra", "dreta"}
 DIFICULTATS_VALIDES = {"facil", "normal", "dificil"}
+RUTA_RECORD_PER_DEFECTE = Path(__file__).resolve().parent.parent / "data" / "record.json"
 
 
-def crear_app():
+def crear_app(fitxer_record=None):
     app = Flask(__name__)
-    estat = {"joc": Joc()}
+    ruta_record = RUTA_RECORD_PER_DEFECTE if fitxer_record is None else fitxer_record
+    estat = {"fitxer_record": ruta_record, "joc": Joc()}
+    estat["joc"].configurar_record(ruta_record)
     app.estat_joc = estat
 
     @app.get("/")
@@ -22,6 +27,7 @@ def crear_app():
         if dificultat not in DIFICULTATS_VALIDES:
             return jsonify({"error": "Dificultat no vàlida"}), 400
         estat["joc"] = Joc(dificultat=dificultat)
+        estat["joc"].configurar_record(estat["fitxer_record"])
         return jsonify(estat["joc"].a_diccionari())
 
     @app.post("/api/pas")

@@ -1,4 +1,6 @@
+import json
 import random
+from pathlib import Path
 
 
 INTERVALS_DIFICULTAT = {
@@ -80,6 +82,8 @@ class Joc:
         self.estat = "jugant"
         self.dificultat = dificultat
         self.interval_ms = INTERVALS_DIFICULTAT[dificultat]
+        self.record = 0
+        self.fitxer_record = None
         if poma is None:
             self.poma = self._generar_poma()
         else:
@@ -91,6 +95,36 @@ class Joc:
             return None
         return tuple(self.rng.choice(lliures))
 
+    def configurar_record(self, fitxer_record):
+        self.fitxer_record = fitxer_record
+        self.record = self._llegir_record()
+        return self.record
+
+    def _llegir_record(self):
+        if self.fitxer_record is None:
+            return 0
+        ruta = Path(self.fitxer_record)
+        if not ruta.exists():
+            return 0
+        try:
+            dades = json.loads(ruta.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            return 0
+        return int(dades.get("record", 0))
+
+    def _actualitzar_record(self):
+        if self.fitxer_record is None or self.puntuacio <= self.record:
+            return False
+        self.record = self.puntuacio
+        ruta = Path(self.fitxer_record)
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_text(json.dumps({"record": self.record}), encoding="utf-8")
+        return True
+
+    def _finalitzar_partida(self):
+        self.estat = "game_over"
+        self._actualitzar_record()
+
     def avancar(self, direccio=None):
         if self.estat != "jugant":
             return
@@ -100,19 +134,19 @@ class Joc:
         cap_x, cap_y = self.serp.cap()
         nova_cap = (cap_x + dx, cap_y + dy)
         if not self.tauler.dins(nova_cap):
-            self.estat = "game_over"
+            self._finalitzar_partida()
             return
         menja_poma = nova_cap == self.poma
         cos_ocupat = self.serp.cos if menja_poma else self.serp.cos[:-1]
         if nova_cap in cos_ocupat:
-            self.estat = "game_over"
+            self._finalitzar_partida()
             return
         if menja_poma:
             self.serp.cos.insert(0, nova_cap)
             self.puntuacio += 1
             self.poma = self._generar_poma()
             if self.poma is None:
-                self.estat = "game_over"
+                self._finalitzar_partida()
             return
         self.serp.cos.insert(0, nova_cap)
         self.serp.cos.pop()
@@ -132,4 +166,5 @@ class Joc:
             "puntuacio": self.puntuacio,
             "estat": self.estat,
             "interval_ms": self.interval_ms,
+            "record": self.record,
         }
