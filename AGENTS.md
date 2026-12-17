@@ -19,6 +19,9 @@
 - Executar tots els tests: `python3 -m pytest test`
 - Executar un fitxer de tests: `python3 -m pytest test/test_joc.py`
 
+## Persistència (v2.0)
+- El rècord es guarda a `data/record.json`. La ruta s'ha de poder canviar a `crear_app()` perquè els tests facin servir un fitxer temporal (`tmp_path`) i mai el fitxer real.
+
 ## Convencions de Codi
 - Estil: PEP8.
 - Idioma del codi i comentaris: Català (mantenir consistència en noms de variables).

@@ -1,9 +1,10 @@
-# SPECIFICATIONS.md — Sistema Snake (v1.0)
+# SPECIFICATIONS.md — Sistema Snake (v2.0)
 
 ## 0. Historial de versions
 | Versió | Increment | Elements incorporats |
 |--------|-----------|----------------------|
 | v1.0   | Increment 1 (MVP) | US-01 a US-06 · RF-01 a RF-19 · RNF-01 a RNF-03 · GS-01 a GS-16 · Models 3.1, 3.2, 3.3 i 3.4 (joc bàsic jugable al navegador) |
+| v2.0   | Increment 2 | US-07 a US-10 · RF-20 a RF-31 · GS-17 a GS-26 · Model 3.5 (dificultat, pausa, rècord, pantalles d'inici i de GAME OVER amb reinici) |
 
 ## 1. Visió General
 Snake és el joc clàssic de la serp, jugable des del navegador. El jugador controla una serp que avança sola per un tauler, menja pomes per créixer i perd si xoca contra una paret o contra ella mateixa. L'objectiu és aconseguir la màxima puntuació possible.
@@ -18,6 +19,12 @@ Arquitectura: el backend Flask (Python) conté tota la lògica del joc i manté 
 - US-04: Com a jugador, vull que la serp creixi i sumi un punt en menjar una poma per tal de veure el meu progrés.
 - US-05: Com a jugador, vull que la partida acabi si la serp xoca contra una paret o contra ella mateixa per tal que el joc tingui un repte.
 - US-06: Com a jugador, vull veure la puntuació final quan perdo per tal de saber quants punts he aconseguit.
+
+### v2.0
+- US-07: Com a jugador, vull escollir la dificultat abans de començar per tal d'adaptar la velocitat de la serp al meu nivell.
+- US-08: Com a jugador, vull pausar i reprendre la partida per tal de poder aturar-me sense perdre.
+- US-09: Com a jugador, vull veure la millor puntuació aconseguida (rècord) per tal de tenir un objectiu a superar.
+- US-10: Com a jugador, vull poder tornar a jugar des de la pantalla de GAME OVER per tal de no haver de recarregar la pàgina.
 
 ## 3. Models (Mermaid)
 
@@ -42,16 +49,25 @@ classDiagram
         +tuple poma
         +int puntuacio
         +string estat
+        +int interval_ms
         +avancar()
+        +alternar_pausa()
         +a_diccionari() dict
     }
     Joc "1" *-- "1" Tauler
     Joc "1" *-- "1" Serp
+    class Record {
+        +string fitxer = "data/record.json"
+        +llegir() int
+        +actualitzar(puntuacio) bool
+    }
+    Joc ..> Record : en finalitzar
 ```
 - Les posicions són `(x, y)`, amb `x` entre 0 i 16 i `y` entre 0 i 14. L'origen `(0, 0)` és la cantonada superior esquerra.
 - `cos` és la llista de posicions de la serp; el primer element és el cap.
 - `direccio` pren un dels valors `amunt`, `avall`, `esquerra`, `dreta`.
-- `estat` pren els valors `jugant` o `game_over`.
+- `estat` pren els valors `jugant` o `game_over` (v1.0) i també `pausa` (v2.0).
+- `interval_ms` i `record` s'afegeixen a l'estat a la v2.0.
 
 ### 3.2 Diagrama d'estats de la serp (element no jugable autònom)
 La serp avança sola a cada pas del joc; el jugador només en canvia la direcció.
@@ -102,6 +118,21 @@ flowchart TD
     H --> N
 ```
 
+### 3.5 Diagrama d'estats de la partida (v2.0)
+```mermaid
+stateDiagram-v2
+    state "GameOver" as GameOver
+    [*] --> Inici : carregar la pàgina
+    Inici --> Jugant : clic dificultat [fàcil | normal | difícil] / POST /api/partida, interval segons dificultat
+    Jugant --> Jugant : cada interval_ms / POST /api/pas
+    Jugant --> Pausa : tecla P o Espai / POST /api/pausa
+    Pausa --> Jugant : tecla P o Espai / POST /api/pausa
+    Pausa --> Pausa : POST /api/pas / retornar estat sense moure
+    Jugant --> GameOver : pas [col·lisió o tauler ple] / aturar bucle
+    GameOver --> GameOver : [puntuació > rècord] / desar rècord a data/record.json
+    GameOver --> Inici : clic "Tornar a jugar"
+```
+
 ## 4. Requisits
 
 ### 4.1 Requisits funcionals v1.0
@@ -131,7 +162,29 @@ flowchart TD
 - RF-18: En carregar la pàgina, el sistema Snake ha de crear una partida nova i, cada 150 ms, ha de cridar `POST /api/pas` amb l'última direcció premuda i dibuixar la serp en verd, la poma en vermell i el text `Puntuació: <n>`.
 - RF-19: Quan l'estat rebut sigui `game_over`, el sistema Snake ha d'aturar el bucle de joc i ha de mostrar el text `GAME OVER - Puntuació: <n>`.
 
-### 4.2 Requisits no funcionals v1.0
+### 4.2 Requisits funcionals v2.0
+
+**Dificultat (US-07)**
+- RF-20: El servei `POST /api/partida` ha d'acceptar el cos JSON opcional `{"dificultat": "<facil|normal|dificil>"}` i el sistema Snake ha d'establir l'interval entre passos a 200 ms, 150 ms o 100 ms respectivament. Si no s'indica dificultat, el sistema ha d'aplicar `normal`.
+- RF-21: Si el valor de `dificultat` no és `facil`, `normal` ni `dificil`, el servei `POST /api/partida` ha de retornar el codi HTTP 400 amb el JSON `{"error": "Dificultat no vàlida"}`.
+
+**Pausa (US-08)**
+- RF-22: El sistema Snake ha de proveir el servei `POST /api/pausa`, que ha de canviar l'estat de `jugant` a `pausa` o de `pausa` a `jugant` i retornar l'estat en JSON.
+- RF-23: Si l'estat de la partida és `pausa`, el servei `POST /api/pas` ha de retornar l'estat sense moure la serp.
+- RF-24: Si l'estat de la partida és `game_over`, el servei `POST /api/pausa` ha de retornar l'estat sense modificar-lo.
+
+**Rècord (US-09)**
+- RF-25: El sistema Snake ha de guardar la millor puntuació en el fitxer `data/record.json` amb el format `{"record": <n>}`.
+- RF-26: Si el fitxer `data/record.json` no existeix, el sistema Snake ha de considerar que el rècord és 0.
+- RF-27: Quan una partida passi a l'estat `game_over` amb una puntuació superior al rècord, el sistema Snake ha d'actualitzar el rècord amb aquesta puntuació.
+
+**Estat i pantalles (US-07 a US-10)**
+- RF-28: L'estat retornat en JSON ha de contenir, a més de les claus de RF-15, les claus `interval_ms` i `record`.
+- RF-29: En carregar la pàgina, el sistema Snake ha de mostrar una pantalla d'inici amb el títol `SNAKE`, el rècord actual i tres botons `Fàcil`, `Normal` i `Difícil`, i no ha de començar la partida fins que el jugador en premi un.
+- RF-30: Mentre l'estat sigui `pausa`, el sistema Snake ha de mostrar el text `PAUSA` sobre el tauler. El jugador ha de poder pausar i reprendre amb la tecla P o amb la barra espaiadora.
+- RF-31: Quan l'estat sigui `game_over`, el sistema Snake ha de mostrar el text `GAME OVER - Puntuació: <n>`, el rècord amb el text `Rècord: <n>` i un botó `Tornar a jugar` que torni a la pantalla d'inici.
+
+### 4.3 Requisits no funcionals v1.0
 - RNF-01: El sistema Snake ha d'utilitzar Flask per al backend i HTML5 Canvas amb JavaScript vanilla per al frontend, sense llibreries JavaScript externes ni CDN.
 - RNF-02: El sistema Snake ha de ser accessible des del navegador a l'adreça `http://localhost:5000`.
 - RNF-03: El sistema Snake ha de mantenir tota la lògica del joc al backend, en un mòdul Python independent de Flask.
@@ -236,3 +289,62 @@ flowchart TD
   quan es fa `POST /api/pas`
   aleshores l'estat retornat és `game_over`
   i la posició de la serp no ha canviat.
+
+### 5.3 Escenaris v2.0
+Per als escenaris GS-23 a GS-26, el rècord es llegeix d'un fitxer temporal configurat a l'aplicació.
+
+- GS-17: Partida en dificultat fàcil (RF-20, RF-28)
+  Atès que el servidor Flask està en marxa
+  quan es fa `POST /api/partida` amb el JSON `{"dificultat": "facil"}`
+  aleshores el JSON retornat conté `interval_ms` 200.
+
+- GS-18: Partida sense indicar dificultat (RF-20)
+  Atès que el servidor Flask està en marxa
+  quan es fa `POST /api/partida` sense cos JSON
+  aleshores el JSON retornat conté `interval_ms` 150.
+
+- GS-19: Dificultat no vàlida (RF-21)
+  Atès que el servidor Flask està en marxa
+  quan es fa `POST /api/partida` amb el JSON `{"dificultat": "extrema"}`
+  aleshores la resposta té codi 400
+  i el JSON és `{"error": "Dificultat no vàlida"}`.
+
+- GS-20: Pausar una partida (RF-22)
+  Atès que hi ha una partida amb estat `jugant`
+  quan es fa `POST /api/pausa`
+  aleshores l'estat retornat és `pausa`.
+
+- GS-21: Un pas en pausa no mou la serp (RF-23)
+  Atès que hi ha una partida amb estat `pausa` i la serp a `(8, 7)` i `(7, 7)`
+  quan es fa `POST /api/pas` amb el JSON `{"direccio": "amunt"}`
+  aleshores l'estat retornat és `pausa`
+  i la serp continua a `[[8, 7], [7, 7]]`.
+
+- GS-22: Reprendre una partida pausada (RF-22)
+  Atès que hi ha una partida amb estat `pausa`
+  quan es fa `POST /api/pausa`
+  aleshores l'estat retornat és `jugant`.
+
+- GS-23: Pausa en una partida finalitzada (RF-24)
+  Atès que hi ha una partida amb estat `game_over`
+  quan es fa `POST /api/pausa`
+  aleshores l'estat retornat continua sent `game_over`.
+
+- GS-24: Rècord inicial sense fitxer (RF-26, RF-28)
+  Atès que el fitxer de rècord no existeix
+  quan es fa `POST /api/partida`
+  aleshores el JSON retornat conté `record` 0.
+
+- GS-25: Nou rècord en acabar la partida (RF-25, RF-27)
+  Atès que el rècord guardat és 2
+  i hi ha una partida amb 3 punts i el cap de la serp a `(16, 7)` amb direcció `dreta`
+  quan es fa `POST /api/pas`
+  aleshores l'estat retornat és `game_over`
+  i el fitxer de rècord conté `{"record": 3}`.
+
+- GS-26: Partida que no supera el rècord (RF-27)
+  Atès que el rècord guardat és 5
+  i hi ha una partida amb 3 punts i el cap de la serp a `(16, 7)` amb direcció `dreta`
+  quan es fa `POST /api/pas`
+  aleshores l'estat retornat és `game_over`
+  i el fitxer de rècord continua contenint `{"record": 5}`.
