@@ -111,3 +111,52 @@ def test_gs23_pausa_en_partida_finalitzada(client, app):
 
     assert resposta.status_code == 200
     assert resposta.get_json()["estat"] == "game_over"
+
+import json
+
+
+def test_gs24_record_inicial_sense_fitxer(client, app):
+    fitxer = app.estat_joc["fitxer_record"]
+    assert not fitxer.exists()
+
+    resposta = client.post("/api/partida")
+
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert dades["record"] == 0
+
+
+def test_gs25_nou_record_en_acabar_partida(client, app):
+    fitxer = app.estat_joc["fitxer_record"]
+    fitxer.write_text(json.dumps({"record": 2}), encoding="utf-8")
+    client.post("/api/partida")
+    joc = app.estat_joc["joc"]
+    joc.puntuacio = 3
+    joc.serp.cos = [(16, 7), (15, 7)]
+    joc.serp.direccio = "dreta"
+    joc.poma = (0, 0)
+
+    resposta = client.post("/api/pas")
+
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert dades["estat"] == "game_over"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == {"record": 3}
+
+
+def test_gs26_partida_no_supera_record(client, app):
+    fitxer = app.estat_joc["fitxer_record"]
+    fitxer.write_text(json.dumps({"record": 5}), encoding="utf-8")
+    client.post("/api/partida")
+    joc = app.estat_joc["joc"]
+    joc.puntuacio = 3
+    joc.serp.cos = [(16, 7), (15, 7)]
+    joc.serp.direccio = "dreta"
+    joc.poma = (0, 0)
+
+    resposta = client.post("/api/pas")
+
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert dades["estat"] == "game_over"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == {"record": 5}

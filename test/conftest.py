@@ -9,7 +9,8 @@ from app import crear_app
 
 
 @pytest.fixture
-def app():
-    app = crear_app()
+def app(tmp_path):
+    fitxer_record = tmp_path / "record.json"
+    app = crear_app(fitxer_record=fitxer_record)
     app.config.update({"TESTING": True})
     return app
