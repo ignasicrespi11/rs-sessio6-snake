@@ -1,3 +1,5 @@
+import random
+
 from joc import Joc
 
 
@@ -107,3 +109,37 @@ def test_gs11_tauler_ple():
     joc.avancar()
 
     assert joc.estat == "game_over"
+
+
+def test_gs27_aparicio_ratoli():
+    joc = Joc(
+        rng=random.Random(1),
+        serp=[(8, 7), (7, 7)],
+        direccio="dreta",
+        poma=(9, 7),
+    )
+    joc.puntuacio = 4
+
+    joc.avancar()
+
+    assert joc.puntuacio == 5
+    assert joc.ratoli is not None
+    assert joc.passos_ratoli == 0
+    assert joc.tauler.dins(joc.ratoli)
+    assert joc.ratoli not in joc.serp.cos
+    assert joc.ratoli != joc.poma
+
+
+def test_gs28_ratoli_no_apareix_sense_multiple_de_5():
+    joc = Joc(
+        rng=random.Random(1),
+        serp=[(8, 7), (7, 7)],
+        direccio="dreta",
+        poma=(9, 7),
+    )
+    joc.puntuacio = 2
+
+    joc.avancar()
+
+    assert joc.puntuacio == 3
+    assert joc.ratoli is None
