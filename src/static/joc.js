@@ -38,6 +38,11 @@ function dibuixar(estat) {
     ctx.fillRect(estat.poma[0] * mida, estat.poma[1] * mida, mida, mida);
   }
 
+  if (estat.ratoli) {
+    ctx.fillStyle = "grey";
+    ctx.fillRect(estat.ratoli[0] * mida, estat.ratoli[1] * mida, mida, mida);
+  }
+
   ctx.fillStyle = "green";
   for (const part of estat.serp) {
     ctx.fillRect(part[0] * mida, part[1] * mida, mida, mida);
