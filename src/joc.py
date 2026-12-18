@@ -117,6 +117,32 @@ class Joc:
         self.ratoli = tuple(self.rng.choice(lliures))
         self.passos_ratoli = 0
 
+    def _actualitzar_ratoli(self):
+        if self.ratoli is None:
+            return
+        self.passos_ratoli += 1
+        if self.passos_ratoli % 2 == 0 and self.passos_ratoli < 30:
+            self._moure_ratoli()
+
+    def _moure_ratoli(self):
+        cap = self.serp.cap()
+        ocupades = list(self.serp.cos)
+        if self.poma is not None:
+            ocupades.append(self.poma)
+        millor = None
+        millor_distancia = -1
+        for direccio in ("amunt", "avall", "esquerra", "dreta"):
+            dx, dy = Serp.DIRECCIONS[direccio]
+            candidat = (self.ratoli[0] + dx, self.ratoli[1] + dy)
+            if not self.tauler.dins(candidat) or candidat in ocupades:
+                continue
+            distancia = abs(candidat[0] - cap[0]) + abs(candidat[1] - cap[1])
+            if distancia > millor_distancia:
+                millor_distancia = distancia
+                millor = candidat
+        if millor is not None:
+            self.ratoli = millor
+
     def configurar_record(self, fitxer_record):
         self.fitxer_record = fitxer_record
         self.record = self._llegir_record()
@@ -163,6 +189,7 @@ class Joc:
         if nova_cap in cos_ocupat:
             self._finalitzar_partida()
             return
+        ratoli_abans = self.ratoli
         if menja_poma:
             self.serp.cos.insert(0, nova_cap)
             self.puntuacio += 1
@@ -171,9 +198,12 @@ class Joc:
             self.poma = self._generar_poma()
             if self.poma is None:
                 self._finalitzar_partida()
-            return
-        self.serp.cos.insert(0, nova_cap)
-        self.serp.cos.pop()
+                return
+        else:
+            self.serp.cos.insert(0, nova_cap)
+            self.serp.cos.pop()
+        if self.ratoli == ratoli_abans:
+            self._actualitzar_ratoli()
 
     def alternar_pausa(self):
         if self.estat == "jugant":

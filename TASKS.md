@@ -40,7 +40,7 @@ Objectiu: Afegir el ratolí que fuig de la serp segons la v3.0 de SPECIFICATIONS
 ### Tasques d'Execució:
 - [x] Tasca 3.1: Afegir a `Joc` els atributs `ratoli` i `passos_ratoli` (configurables per als tests) i l'aparició del ratolí en menjar una poma. (RF-32, RF-33)
 - [x] Tasca 3.2: Afegir a `test/test_joc.py` els escenaris GS-27 i GS-28.
-- [ ] Tasca 3.3: Implementar el moviment de fugida del ratolí cada 2 passos. (RF-34, RF-35)
+- [x] Tasca 3.3: Implementar el moviment de fugida del ratolí cada 2 passos. (RF-34, RF-35)
 - [ ] Tasca 3.4: Afegir a `test/test_joc.py` els escenaris GS-29 i GS-30.
 - [ ] Tasca 3.5: Implementar la captura del ratolí i la seva desaparició als 30 passos. (RF-36, RF-37)
 - [ ] Tasca 3.6: Afegir a `test/test_joc.py` els escenaris GS-31 i GS-32.
