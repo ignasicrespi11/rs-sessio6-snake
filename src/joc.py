@@ -121,7 +121,10 @@ class Joc:
         if self.ratoli is None:
             return
         self.passos_ratoli += 1
-        if self.passos_ratoli % 2 == 0 and self.passos_ratoli < 30:
+        if self.passos_ratoli >= 30:
+            self.ratoli = None
+            return
+        if self.passos_ratoli % 2 == 0:
             self._moure_ratoli()
 
     def _moure_ratoli(self):
@@ -185,23 +188,28 @@ class Joc:
             self._finalitzar_partida()
             return
         menja_poma = nova_cap == self.poma
-        cos_ocupat = self.serp.cos if menja_poma else self.serp.cos[:-1]
+        captura_ratoli = self.ratoli is not None and nova_cap == self.ratoli
+        creix = menja_poma or captura_ratoli
+        cos_ocupat = self.serp.cos if creix else self.serp.cos[:-1]
         if nova_cap in cos_ocupat:
             self._finalitzar_partida()
             return
         ratoli_abans = self.ratoli
+        self.serp.cos.insert(0, nova_cap)
         if menja_poma:
-            self.serp.cos.insert(0, nova_cap)
             self.puntuacio += 1
+        if captura_ratoli:
+            self.puntuacio += 3
+            self.ratoli = None
+        if not creix:
+            self.serp.cos.pop()
+        if menja_poma:
             if self.puntuacio % 5 == 0:
                 self._generar_ratoli()
             self.poma = self._generar_poma()
             if self.poma is None:
                 self._finalitzar_partida()
                 return
-        else:
-            self.serp.cos.insert(0, nova_cap)
-            self.serp.cos.pop()
         if self.ratoli == ratoli_abans:
             self._actualitzar_ratoli()
 
