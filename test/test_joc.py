@@ -174,3 +174,33 @@ def test_gs30_ratoli_quiet_als_passos_senars():
 
     assert joc.ratoli == (10, 7)
     assert joc.passos_ratoli == 1
+
+
+def test_gs31_capturar_ratoli():
+    joc = Joc(
+        serp=[(8, 7), (7, 7)],
+        direccio="dreta",
+        poma=(0, 0),
+        ratoli=(9, 7),
+    )
+    joc.puntuacio = 5
+
+    joc.avancar()
+
+    assert joc.puntuacio == 8
+    assert joc.serp.cos == [(9, 7), (8, 7), (7, 7)]
+    assert joc.ratoli is None
+
+
+def test_gs32_ratoli_desapareix_als_30_passos():
+    joc = Joc(
+        serp=[(5, 7), (4, 7)],
+        direccio="dreta",
+        poma=(0, 0),
+        ratoli=(10, 7),
+        passos_ratoli=29,
+    )
+
+    joc.avancar()
+
+    assert joc.ratoli is None
