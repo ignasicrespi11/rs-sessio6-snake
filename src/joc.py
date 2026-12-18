@@ -229,4 +229,5 @@ class Joc:
             "estat": self.estat,
             "interval_ms": self.interval_ms,
             "record": self.record,
+            "ratoli": list(self.ratoli) if self.ratoli is not None else None,
         }

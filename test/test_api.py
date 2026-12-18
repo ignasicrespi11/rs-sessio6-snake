@@ -160,3 +160,12 @@ def test_gs26_partida_no_supera_record(client, app):
     dades = resposta.get_json()
     assert dades["estat"] == "game_over"
     assert json.loads(fitxer.read_text(encoding="utf-8")) == {"record": 5}
+
+
+def test_gs33_estat_api_inclou_ratoli(client):
+    resposta = client.post("/api/partida")
+
+    assert resposta.status_code == 200
+    dades = resposta.get_json()
+    assert "ratoli" in dades
+    assert dades["ratoli"] is None
