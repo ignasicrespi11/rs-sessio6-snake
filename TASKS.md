@@ -38,7 +38,7 @@ Objectiu: Afegir les funcionalitats de la v2.0 de SPECIFICATIONS.md (US-07 a US-
 Objectiu: Afegir el ratolí que fuig de la serp segons la v3.0 de SPECIFICATIONS.md (US-11), com a funcionalitat addicional demanada pel professorat.
 
 ### Tasques d'Execució:
-- [ ] Tasca 3.1: Afegir a `Joc` els atributs `ratoli` i `passos_ratoli` (configurables per als tests) i l'aparició del ratolí en menjar una poma. (RF-32, RF-33)
+- [x] Tasca 3.1: Afegir a `Joc` els atributs `ratoli` i `passos_ratoli` (configurables per als tests) i l'aparició del ratolí en menjar una poma. (RF-32, RF-33)
 - [ ] Tasca 3.2: Afegir a `test/test_joc.py` els escenaris GS-27 i GS-28.
 - [ ] Tasca 3.3: Implementar el moviment de fugida del ratolí cada 2 passos. (RF-34, RF-35)
 - [ ] Tasca 3.4: Afegir a `test/test_joc.py` els escenaris GS-29 i GS-30.

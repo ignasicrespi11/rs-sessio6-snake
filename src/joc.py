@@ -69,6 +69,8 @@ class Joc:
         direccio="dreta",
         poma=None,
         dificultat="normal",
+        ratoli=None,
+        passos_ratoli=0,
     ):
         if dificultat not in INTERVALS_DIFICULTAT:
             raise ValueError("Dificultat no vàlida")
@@ -84,16 +86,36 @@ class Joc:
         self.interval_ms = INTERVALS_DIFICULTAT[dificultat]
         self.record = 0
         self.fitxer_record = None
+        self.ratoli = None if ratoli is None else tuple(ratoli)
+        self.passos_ratoli = passos_ratoli
         if poma is None:
             self.poma = self._generar_poma()
         else:
             self.poma = tuple(poma)
 
     def _generar_poma(self):
-        lliures = self.tauler.caselles_lliures(self.serp.cos)
+        lliures = self.tauler.caselles_lliures(self._caselles_ocupades())
         if not lliures:
             return None
         return tuple(self.rng.choice(lliures))
+
+    def _caselles_ocupades(self):
+        ocupades = list(self.serp.cos)
+        if self.ratoli is not None:
+            ocupades.append(self.ratoli)
+        return ocupades
+
+    def _generar_ratoli(self):
+        if self.ratoli is not None:
+            return
+        ocupades = list(self.serp.cos)
+        if self.poma is not None:
+            ocupades.append(self.poma)
+        lliures = self.tauler.caselles_lliures(ocupades)
+        if not lliures:
+            return
+        self.ratoli = tuple(self.rng.choice(lliures))
+        self.passos_ratoli = 0
 
     def configurar_record(self, fitxer_record):
         self.fitxer_record = fitxer_record
@@ -144,6 +166,8 @@ class Joc:
         if menja_poma:
             self.serp.cos.insert(0, nova_cap)
             self.puntuacio += 1
+            if self.puntuacio % 5 == 0:
+                self._generar_ratoli()
             self.poma = self._generar_poma()
             if self.poma is None:
                 self._finalitzar_partida()
