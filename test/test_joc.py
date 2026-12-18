@@ -143,3 +143,34 @@ def test_gs28_ratoli_no_apareix_sense_multiple_de_5():
 
     assert joc.puntuacio == 3
     assert joc.ratoli is None
+
+
+def test_gs29_ratoli_fuig_del_cap():
+    joc = Joc(
+        serp=[(5, 7), (4, 7)],
+        direccio="dreta",
+        poma=(0, 0),
+        ratoli=(10, 7),
+        passos_ratoli=1,
+    )
+
+    joc.avancar()
+
+    assert joc.serp.cap() == (6, 7)
+    assert joc.ratoli == (10, 6)
+    assert joc.passos_ratoli == 2
+
+
+def test_gs30_ratoli_quiet_als_passos_senars():
+    joc = Joc(
+        serp=[(5, 7), (4, 7)],
+        direccio="dreta",
+        poma=(0, 0),
+        ratoli=(10, 7),
+        passos_ratoli=0,
+    )
+
+    joc.avancar()
+
+    assert joc.ratoli == (10, 7)
+    assert joc.passos_ratoli == 1
