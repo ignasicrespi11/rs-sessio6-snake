@@ -46,4 +46,4 @@ Objectiu: Afegir el ratolí que fuig de la serp segons la v3.0 de SPECIFICATIONS
 - [x] Tasca 3.6: Afegir a `test/test_joc.py` els escenaris GS-31 i GS-32.
 - [x] Tasca 3.7: Afegir la clau `ratoli` a l'estat JSON i l'escenari GS-33 a `test/test_api.py`. (RF-38)
 - [x] Tasca 3.8: Dibuixar el ratolí en gris al canvas. (RF-39)
-- [ ] Tasca 3.9: Validar que tots els tests passen (`python3 -m pytest test`), incloent-hi els escenaris GS-01 a GS-33, i provar el joc al navegador.
+- [x] Tasca 3.9: Validar que tots els tests passen (`python3 -m pytest test`), incloent-hi els escenaris GS-01 a GS-33, i provar el joc al navegador.
